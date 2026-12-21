@@ -1,0 +1,7 @@
+set_property CFGBVS VCCO [current_design]
+set_property CONFIG_VOLTAGE 3.3 [current_design]
+set_property PACKAGE_PIN AB24 [get_ports pcie_rst_n]
+set_property IOSTANDARD LVCMOS33 [get_ports pcie_rst_n]
+set_property PULLUP true [get_ports pcie_rst_n]
+set_property PACKAGE_PIN U8 [get_ports ref_p]
+create_clock -period 10.000 [get_ports ref_p]
