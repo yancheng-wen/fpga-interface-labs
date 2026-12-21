@@ -1,5 +1,5 @@
 create_ip -name ila -version 6.2 -module_name monitor
-set_property -dict [list CONFIG.C_PROBE0_WIDTH 32 CONFIG.C_DATA_DEPTH 2048] [get_ips monitor]
+set_property -dict [list CONFIG.C_PROBE0_WIDTH 64 CONFIG.C_DATA_DEPTH 2048] [get_ips monitor]
 generate_target all [get_ips monitor]
 add_files [glob $root/rtl/*.v]
 add_files -fileset constrs_1 $root/constraints/top.xdc

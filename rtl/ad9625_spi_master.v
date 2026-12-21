@@ -10,15 +10,13 @@ module ad9625_spi_master #(
 ) (
     input  wire        clk,
     input  wire        rst_n,
-
     input  wire        start,
     input  wire        write_nread,
     input  wire [12:0] address,
-    input  wire [7:0]  write_data,
-    output reg  [7:0]  read_data,
+    input  wire [ 7:0] write_data,
+    output reg  [ 7:0] read_data,
     output reg         busy,
     output reg         done,
-
     output reg         spi_csb,
     output reg         spi_sclk,
     output reg         spi_sdio_o,
@@ -28,28 +26,27 @@ module ad9625_spi_master #(
 
     // Ceiling division keeps SCLK at or below SPI_SCLK_HZ.  With the default
     // values each half-cycle is 5 us, comfortably above the 10 ns minimum.
-    localparam integer HALF_CYCLES_CALC =
-        (SYS_CLK_HZ + (2 * SPI_SCLK_HZ) - 1) / (2 * SPI_SCLK_HZ);
+    localparam integer HALF_CYCLES_CALC = (SYS_CLK_HZ + (2 * SPI_SCLK_HZ) - 1) / (2 * SPI_SCLK_HZ);
     localparam integer HALF_CYCLES = (HALF_CYCLES_CALC < 1) ? 1 : HALF_CYCLES_CALC;
     localparam integer DIV_WIDTH = (HALF_CYCLES <= 2) ? 1 : $clog2(HALF_CYCLES);
 
     reg [DIV_WIDTH-1:0] divider_count;
-    reg [4:0]           bit_index;
-    reg [23:0]          tx_frame;
+    reg [          4:0] bit_index;
+    reg [         23:0] tx_frame;
     reg                 transaction_is_write;
 
     always @(posedge clk) begin
         if (!rst_n) begin
-            read_data           <= 8'h00;
-            busy                <= 1'b0;
-            done                <= 1'b0;
-            spi_csb             <= 1'b1;
-            spi_sclk            <= 1'b0;
-            spi_sdio_o          <= 1'b0;
-            spi_sdio_oe         <= 1'b0;
-            divider_count       <= {DIV_WIDTH{1'b0}};
-            bit_index           <= 5'd0;
-            tx_frame            <= 24'h000000;
+            read_data            <= 8'h00;
+            busy                 <= 1'b0;
+            done                 <= 1'b0;
+            spi_csb              <= 1'b1;
+            spi_sclk             <= 1'b0;
+            spi_sdio_o           <= 1'b0;
+            spi_sdio_oe          <= 1'b0;
+            divider_count        <= {DIV_WIDTH{1'b0}};
+            bit_index            <= 5'd0;
+            tx_frame             <= 24'h000000;
             transaction_is_write <= 1'b0;
         end else begin
             done <= 1'b0;
@@ -107,9 +104,9 @@ module ad9625_spi_master #(
     end
 
 `ifndef SYNTHESIS
+
     initial begin
-        if (SPI_SCLK_HZ > 25_000_000)
-            $error("AD9625 SCLK must not exceed 25 MHz (tCLK >= 40 ns)");
+        if (SPI_SCLK_HZ > 25_000_000) $error("AD9625 SCLK must not exceed 25 MHz (tCLK >= 40 ns)");
         if ((64'd1000000000 * HALF_CYCLES / SYS_CLK_HZ) < 10)
             $error("AD9625 SCLK high/low time must be at least 10 ns");
     end

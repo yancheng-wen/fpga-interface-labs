@@ -22,3 +22,6 @@ set_property PACKAGE_PIN B27 [get_ports lmk_sync]
 set_property PACKAGE_PIN B28 [get_ports lmk_csn]
 set_property PACKAGE_PIN A28 [get_ports lmk_sclk]
 set_property PACKAGE_PIN A29 [get_ports lmk_sdio]
+
+# Only D of the first stage of each ASYNC_REG level synchronizer.
+set_false_path -to [get_pins {link_reg[0]/D mgmt_reg[0]/D run_reg[0]/D}]

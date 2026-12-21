@@ -11,5 +11,6 @@ with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as sock:
         n=int.from_bytes(payload[:4],'big')
         if prev is not None and n!=(prev+1)%2**32:
             raise ValueError('Sequence gap: %d to %d'%(prev,n))
+        sock.sendto(payload,source)
         prev=n
     print('PASS: 100 consecutive datagrams')
