@@ -1,43 +1,47 @@
 # LMK04828 时钟配置 / LMK04828 Clock Configuration
 
-Vivado 2019.2 · xc7k325tffg900-2
+Vivado 2019.2 · xc7k325tffg900-2 · rtl/top.v · constraints/top.xdc
 
-Extract to a short, empty ASCII path. 在独立短英文目录执行以下命令。
-```
-vivado -mode batch -source scripts/create.tcl
-vivado -mode batch -source scripts/simulate.tcl
-cd CODEX
-vivado -mode batch -source ../scripts/run.tcl
-```
-project/lab.xpr · rtl/top.v · rtl/engine.v · constraints/top.xdc · sim/tb.v · CODEX/trace.csv
+[调试笔记](https://yancheng-wen.github.io/projects/lmk04828-lab.html) · [Debugging notes](https://yancheng-wen.github.io/en/projects/lmk04828-lab.html)
 
-Verify pinout, supply rails, clock routing and external I/O timing before hardware use. Simulation covers engine.v only. 上板前核实引脚、电源、时钟路由和外部时序。仿真覆盖核心逻辑。
+## 从源码构建 / Build from source
 
-我从四通道示波器采集卡中提取时钟配置序列，保留原板上电复位、SYNC 和串行写入的先后关系。
+仅在器件、时钟、外设和接线方式兼容时，才可只改引脚约束。先核对板上电压和外部时序。解压到短英文路径，按下方板卡条件修改 XDC。在目录根部执行以下命令。build.tcl 已调用 create.tcl，请勿重复创建工程。
 
-I extracted the clock configuration sequence from the four-channel oscilloscope, preserving the order of reset, SYNC and serial writes.
+Check device, bank voltage, peripheral wiring, clocking and external timing before programming. Adjust the XDC for compatible hardware. Run from a fresh short ASCII path. The build creates the project and regenerates IP locally.
 
-配置逻辑使用独立的系统时钟启动。这样即使采样时钟尚未建立，FPGA 也能控制时钟芯片。每条命令包含 16 位读写与地址字段和 8 位数据。
+    vivado -mode batch -source scripts/simulate.tcl
+    vivado -mode batch -source scripts/build.tcl
 
-The controller starts from an independent clock so it can program the clock chip before sampling clocks exist. Each word contains 16 control and address bits followed by eight data bits.
+用 Hardware Manager 加载同一次构建的 CODEX/top.bit 和 CODEX/top.ltx。行为仿真只检查测试台覆盖的逻辑。Use matching bitstream and probes in Hardware Manager. Simulation covers the testbench logic only.
 
-100 MHz 系统时钟每计 10 拍翻转一次 SCLK，得到 5 MHz。写入时在下降沿切换数据，接收端在上升沿采样。片选无效时释放 SDIO，本实验只写不读。
+WNS +5.847 ns · WHS +0.049 ns · LUT / FF / BRAM 1251 / 2152 / 4.5 · DRC RPBF-3, RTSTAT-10
 
-SCLK toggles every ten 100 MHz cycles for a 5 MHz bus. Data changes on falling edges and is sampled on rising edges. SDIO is released between writes. The lab does not read registers.
+本次生成 top.bit 和 top.ltx，未连接硬件复测。Bitstream and probes built. No live board retest.
 
-原工程表中有 140 项，但状态机实际在索引 130 写完后退出。我按执行路径保留 131 项，从 0x000090、0x000080 开始，以 0x018900 结束。
+## LMK04828 时钟配置
 
-The original table contains 140 entries, but execution stops after index 130. I retained the 131 executed writes, starting with 0x000090 and 0x000080 and ending with 0x018900.
+在示波器采集卡上，我先确认 FPGA 能从独立时钟启动，再检查复位、SYNC 和 SPI 写入顺序。这里记录怎样把配置表与引脚上实际发送的命令一条条对上。
 
-我在仿真中缩短等待时间和分频计数，按 SCLK 上升沿重新拼出每个 24 位字，与 profile.hex 逐项比较。全部一致。下图展示首条命令及片选间隔，横轴为加速仿真周期。
+读代码时要看状态机在哪个索引退出。表中写了 140 项，实际执行的是索引 0 到 130。核对串行命令时，我把片选拉低到释放作为一个完整窗口，逐次检查 24 个上升沿。
 
-I shortened the wait and divider in simulation, reconstructed every 24-bit word on SCLK rising edges and matched all 131 against profile.hex. The trace shows the first write and the gap before the next one in accelerated cycles.
+**上板条件**  配置表对应示波器板的 LMK04828 时钟树，需匹配参考源、振荡器和输出接线。ILA 的完成标志只代表 SPI 写完，锁定和实际输出频率需分别检查。
+
+### 区分写入完成和时钟锁定
 
 我用 probe0[34] 的下降沿定位片选，再对照 [31:24] 的序号和 [23:0] 的命令。[37] 标记最后一条发送完成。判断实际锁定还需查看锁定指示，并在下游核对输出频率。
 
-I trigger on the falling edge of probe0[34] and compare index [31:24] with command [23:0]. Bit [37] marks the last transfer. Check the lock indicator and downstream frequencies separately.
+## LMK04828 Clock Configuration
 
-[实验说明](https://yancheng-wen.github.io/projects/lmk04828-lab.html) · [English lab notes](https://yancheng-wen.github.io/en/projects/lmk04828-lab.html)
+On the oscilloscope card I first check the independent FPGA clock, then reset, SYNC and SPI ordering. I compare the register table with the words shifted onto the bus.
+
+The state machine stops after index 130, so only 131 of 140 entries run. I count 24 rising edges in each active chip-select interval before comparing words.
+
+**Hardware**  The profile targets the oscilloscope LMK04828 reference, oscillator and output wiring. The ILA completion bit indicates SPI completion only. Check lock and actual output frequencies separately.
+
+### Write completion and clock lock
+
+I trigger on the falling edge of probe0[34] and compare index [31:24] with command [23:0]. Bit [37] marks the last transfer. Check the lock indicator and downstream frequencies separately.
 
 ## License
 
