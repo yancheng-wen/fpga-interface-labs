@@ -29,3 +29,6 @@ set_property PACKAGE_PIN A12 [get_ports rgmii_txctl]
 # F15 is the fixed PHY RXC connection on this carrier. Verify board timing separately.
 set_property CLOCK_DEDICATED_ROUTE FALSE [get_nets rgmii_rxc_IBUF]
 create_clock -name rx125 -period 8.000 [get_ports rgmii_rxc]
+
+# Only the first synchronizer stage samples an asynchronous level.
+set_false_path -from [get_cells {countdown_reg[22]}] -to [get_pins {boot_reg[0]/D}]

@@ -1,43 +1,57 @@
 # RGMII/GMII 千兆通信 / RGMII/GMII Gigabit Ethernet
 
-Vivado 2019.2 · xc7k325tffg900-2
+Vivado 2019.2 · xc7k325tffg900-2 · rtl/top.v · constraints/top.xdc
 
-Extract to a short, empty ASCII path. 在独立短英文目录执行以下命令。
-```
-vivado -mode batch -source scripts/create.tcl
-vivado -mode batch -source scripts/simulate.tcl
-cd CODEX
-vivado -mode batch -source ../scripts/run.tcl
-```
-project/lab.xpr · rtl/top.v · rtl/engine.v · constraints/top.xdc · sim/tb.v · CODEX/trace.csv
+[调试笔记](https://yancheng-wen.github.io/projects/rgmii-lab.html) · [Debugging notes](https://yancheng-wen.github.io/en/projects/rgmii-lab.html)
 
-Verify pinout, supply rails, clock routing and external I/O timing before hardware use. Simulation covers engine.v only. 上板前核实引脚、电源、时钟路由和外部时序。仿真覆盖核心逻辑。
+## 从源码构建 / Build from source
 
-我把千兆采集卡的 PHY 接口拆出来，在 FPGA 内把两拍半字节拼成一个字节，再沿原链路送回。这样可以把数据线和控制线的验证从 UDP 协议中分离出来。
+仅在器件、时钟、外设和接线方式兼容时，才可只改引脚约束。先核对板上电压和外部时序。解压到短英文路径，按下方板卡条件修改 XDC。在目录根部执行以下命令。build.tcl 已调用 create.tcl，请勿重复创建工程。
 
-I isolated the PHY interface from the acquisition card. The FPGA combines two nibbles into one byte and transmits it back without a UDP stack.
+Check device, bank voltage, peripheral wiring, clocking and external timing before programming. Adjust the XDC for compatible hardware. Run from a fresh short ASCII path. The build creates the project and regenerates IP locally.
 
-在千兆模式下，125 MHz 时钟每周期传输 8 位。上升沿采低四位和 DV，下降沿采高四位和 DV ⊕ ER。把两次控制采样异或，就能还原错误标志。
+    vivado -mode batch -source scripts/simulate.tcl
+    vivado -mode batch -source scripts/build.tcl
 
-At 125 MHz, the rising edge carries the low nibble and DV. The falling edge carries the high nibble and DV XOR ER. XORing the two control samples recovers ER.
+用 Hardware Manager 加载同一次构建的 CODEX/top.bit 和 CODEX/top.ltx。行为仿真只检查测试台覆盖的逻辑。Use matching bitstream and probes in Hardware Manager. Simulation covers the testbench logic only.
 
-我沿用原板接收端的 30 档固定延时，用 SAME_EDGE_PIPELINED 对齐双沿数据。F15 按原板约束使用非专用时钟布线，换板时需复核 PHY 内部延时和收发时钟偏斜。
+WNS +3.582 ns · WHS +0.044 ns · LUT / FF / BRAM 1335 / 2243 / 4 · DRC PLCK-12, RTSTAT-10
 
-I kept the board’s fixed 30-tap input delay and aligned both edges with SAME_EDGE_PIPELINED. F15 uses the original non-dedicated clock route. Check PHY delays and clock skew for each board.
+本次生成 top.bit 和 top.ltx，未连接硬件复测。Bitstream and probes built. No live board retest.
 
-我用寄存器锁存接收字节与两个控制位，再把低四位和高四位分别接到 ODDR 的 D1、D2。另一个 ODDR 交替输出 1 和 0，转发发送时钟。
+Linux 静态邻居示例，替换 IFACE 为专用测试网卡。Linux example for the isolated test NIC only.
 
-I register the byte and both control bits, then drive the low and high nibbles into ODDR D1 and D2. Another ODDR alternates one and zero to forward TXC.
+    sudo ip neigh replace 192.168.10.2 lladdr 02:00:00:00:00:02 nud permanent dev IFACE
 
-我遍历 256 个字节和四种控制组合，逐项核对 GMII 解码和回送的两组引脚值。图中截取前 16 个周期，可直接对照两条控制线与 ER 的异或关系。
+不使用 VLAN、IP 选项或分片。Use untagged, unfragmented IPv4 without options. Compare the ILA count before and after host.py (+100, modulo counter width).
 
-I checked GMII decoding and both outgoing edge values for 256 bytes and four control combinations. The first 16 cycles show how the two control samples determine ER.
+## RGMII/GMII 千兆通信
 
-只把 PHY 直连到专用测试端口，避免把回环接入交换网络。用 probe0[29] 触发有效数据，检查 [28] 错误位与 [27:20] 字节。将 [19:10] 与前一拍的 [9:0] 对照，定位半字节错序。
+千兆采集卡的网口能亮灯，接收的数据仍可能出错。我从 PHY 的随路时钟开始，依次核对半字节顺序、控制信号和整帧校验，最后用电脑回包检查反向通路。
 
-Connect only to an isolated test port to avoid network loops. Trigger on probe0[29], inspect error bit [28] and byte [27:20], then compare [19:10] with [9:0] one cycle earlier.
+观察 RX_CTL 时要对照两个边沿。上升沿是数据有效，下降沿是有效与错误的异或。若字节顺序正确但整帧校验失败，还要检查 PHY 是否已经加过时钟延时，避免板上延时和 FPGA 延时叠加。
 
-[实验说明](https://yancheng-wen.github.io/projects/rgmii-lab.html) · [English lab notes](https://yancheng-wen.github.io/en/projects/rgmii-lab.html)
+**上板条件**  仅用于千兆全双工直连，使用 125 MHz RXC。保留原板 30 档接收延时和 F15 非专用时钟路由。移植时核对 PHY 延时和 RXC 管脚。固定 UDP 探测不包含 ARP、ICMP 或原采集命令。
+
+### 从主机收包到 FPGA 回包计数
+
+使用专用网卡直连，主机设为 192.168.10.1/24、MAC 02:00:00:00:00:01。板端固定 192.168.10.2、MAC 02:00:00:00:00:02。先为板端设置静态邻居项，再运行 python host.py。脚本检查来自 UDP 5000 的 100 个连续序号，并从 5001 原样回发载荷。主机收满后，还要在 ILA 对照回包计数。
+
+probe0[63:56]、[55:48] 分别是匹配帧和未通过检查的帧计数低 8 位，[47:40]、[39:32] 分别是发送序号和回包序号低 8 位。用 [29] 触发 RX_DV，对照 [28] 的 RX_ER 和 [27:20] 的接收字节。
+
+## RGMII/GMII Gigabit Ethernet
+
+A PHY link light cannot establish data integrity. I check the forwarded clock, nibble order, control signals and frame check sequence, then use a host reply to exercise the reverse path.
+
+Read RX_CTL on both edges. The rising edge carries valid and the falling edge carries valid XOR error. If nibble order is correct but FCS fails, check whether the PHY and FPGA both add delay.
+
+**Hardware**  Use a dedicated full-duplex gigabit link with 125 MHz RXC. Check the original 30 input taps and non-dedicated F15 clock route against your PHY and pinout. This fixed UDP probe excludes ARP, ICMP and acquisition commands.
+
+### Checking both directions
+
+Connect a dedicated NIC directly. Use 192.168.10.1/24 and MAC 02:00:00:00:00:01 on the PC. Add a static neighbor for 192.168.10.2 at 02:00:00:00:00:02. Run python host.py. It checks 100 consecutive datagrams from UDP port 5000 and returns the payload from port 5001. Check the return count in the ILA as well.
+
+probe0[63:56] and [55:48] show the low bytes of accepted and rejected counts. [47:40] and [39:32] show the low bytes of the transmit and returned sequences. Trigger on RX_DV [29] and inspect RX_ER [28] and RX data [27:20].
 
 ## License
 
