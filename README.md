@@ -1,44 +1,51 @@
 # Camera Link 图像接收 / Camera Link Image Reception
 
-Vivado 2019.2 · xc7vx690tffg1761-2
+Vivado 2019.2 · xc7vx690tffg1761-2 · rtl/top.v · constraints/top.xdc
 
-Extract to a short, empty ASCII path. 在独立短英文目录执行以下命令。
-```
-vivado -mode batch -source scripts/create.tcl
-vivado -mode batch -source scripts/simulate.tcl
-cd CODEX
-vivado -mode batch -source ../scripts/run.tcl
-```
-project/lab.xpr · rtl/top.v · rtl/engine.v · constraints/top.xdc · sim/tb.v · CODEX/trace.csv
+[调试笔记](https://yancheng-wen.github.io/projects/camera-link-lab.html) · [Debugging notes](https://yancheng-wen.github.io/en/projects/camera-link-lab.html)
 
-Verify pinout, supply rails, clock routing and external I/O timing before hardware use. Simulation covers engine.v only. 上板前核实引脚、电源、时钟路由和外部时序。仿真覆盖核心逻辑。
-Check CFGBVS and CONFIG_VOLTAGE against the actual board before bitstream generation. 核对实际板卡配置电压。
+## 从源码构建 / Build from source
 
-我从 V7 相机工程中保留 Base 模式的 X 链路和像素映射，用 7 系列原语重写接收端，沿着一行图像检查数据从串行输入变成三路 8 位值的过程。
+仅在器件、时钟、外设和接线方式兼容时，才可只改引脚约束。先核对板上电压和外部时序。解压到短英文路径，按下方板卡条件修改 XDC。在目录根部执行以下命令。build.tcl 已调用 create.tcl，请勿重复创建工程。
 
-I kept the X link and pixel mapping from the Virtex-7 camera design and rebuilt the receiver with 7-series primitives. I follow a line of data from serial inputs to three 8-bit values.
+Check device, bank voltage, peripheral wiring, clocking and external timing before programming. Adjust the XDC for compatible hardware. Run from a fresh short ASCII path. The build creates the project and regenerates IP locally.
 
-相机送出 40 MHz 随路时钟。四对数据线每对每周期串行传输 7 位，合并成 28 位。其中 24 位承载数据，另有 FVAL、LVAL、DVAL 和一个保留位。
+    vivado -mode batch -source scripts/simulate.tcl
+    vivado -mode batch -source scripts/build.tcl
 
-The camera forwards a 40 MHz clock. Four pairs carry seven bits each per cycle. The 28-bit word contains 24 data bits, FVAL, LVAL, DVAL and one spare bit.
+用 Hardware Manager 加载同一次构建的 CODEX/top.bit 和 CODEX/top.ltx。行为仿真只检查测试台覆盖的逻辑。Use matching bitstream and probes in Hardware Manager. Simulation covers the testbench logic only.
 
-MMCM 将 40 MHz 乘 21 得到 840 MHz，再除以 3 和 21。四路 ISERDESE2 共用时钟。固定的 E30 引脚使用非专用参考时钟路由，实际采样相位需结合板上时钟偏斜核对。
+WNS +19.830 ns · WHS +0.057 ns · LUT / FF / BRAM 1258 / 2279 / 4 · DRC CFGBVS-1, PLCK-23, RTSTAT-10
 
-The MMCM multiplies 40 MHz by 21 and divides 840 MHz by 3 and 21. All deserializers share these clocks. E30 uses a non-dedicated reference route, so check sampling phase against board skew.
+本次生成 top.bit 和 top.ltx，未连接硬件复测。Bitstream and probes built. No live board retest.
 
-通过 VIO 上升沿让四路同步滑移一位以调整字边界。A 由 [22:21] 与 [5:0] 拼成，B 取 [24:23] 与 [11:6]，C 取 [26:25] 与 [17:12]。只有三个有效标志同时为高时列计数才递增。
+## Camera Link 图像接收
 
-A rising VIO request slips all lanes together. A combines [22:21] and [5:0], B combines [24:23] and [11:6], and C combines [26:25] and [17:12]. The column advances only when all three flags are high.
+相机图像错行时，我先从 ILA 里数一行到底接收了多少组数据。下面按原 V7 工程的映射关系，核对字边界、行场标志和有效区间。
 
-我在两行中各送入 16 组有效数据，并在行内插入 DVAL 低电平。仿真逐组核对 32 组映射，检查无效拍不计数、换行清列和帧结束复位。
+在原板捕获的记录中，FVAL 没有跳变，单看它无法定位行边界。把 LVAL 与 DVAL 一起看，才能分清两段有效数据和中间的空白。一个有效周期对应一组数据，像素数还取决于相机格式。
 
-I injected 16 valid groups per line with a DVAL gap in each line. The test checks all 32 mappings, pauses, column resets and the frame boundary.
+**上板条件**  要求 Base X 链路、40 MHz 字时钟和一致的端口映射。核对配置电压、采样相位及 E30 路由后，用 VIO 手动调整 BITSLIP。只检查接收与计数，不含原板自动校准、DDR 缓存和上位机成像。
+
+### 原工程 ILA 中的两段完整行窗口
 
 我从原 V7 工程的 hw_ila_data_1.ila 导出 ch_a_data[27:0]，按相同映射解析 4,096 拍。FVAL 始终为高，三标志同时有效共 3,328 拍。815–1838 和 2095–3118 两个完整窗口各 1,024 拍，中间间隔 256 拍。这段记录来自原板调试，只覆盖部分行。
 
+相机输出固定测试图后，把 VIO 的 probe_out0 从 0 切到 1，再回到 0，每次只移动一位。用 ILA 核对 [63] 有效标志、[62] 滑位脉冲、[61:52] 列计数低十位、[51:24] 原始数据和 [23:0] 像素。最多检查七个字边界，均不匹配时，先核对位序和采样相位。
+
+## Camera Link Image Reception
+
+When image rows shift, I first count valid groups per line in the ILA. These notes follow word alignment, video flags and active intervals on the Virtex-7 camera board.
+
+FVAL stays high throughout the original capture. LVAL and DVAL distinguish active lines from blanking. A valid cycle represents one group, whose pixel count depends on the camera format.
+
+**Hardware**  Use a Base X link, 40 MHz word clock and matching port map. Check configuration voltage, sampling phase and E30 routing. Adjust BITSLIP manually via VIO. The receiver omits automatic deskew, DDR and host imaging.
+
+### Two full line intervals in the original ILA
+
 I decoded 4,096 words of ch_a_data[27:0] from the original V7 capture hw_ila_data_1.ila. FVAL stays high and 3,328 cycles have all flags asserted. Samples 815–1838 and 2095–3118 span 1,024 cycles each with a 256-cycle gap. This original board capture covers only part of a frame.
 
-[实验说明](https://yancheng-wen.github.io/projects/camera-link-lab.html) · [English lab notes](https://yancheng-wen.github.io/en/projects/camera-link-lab.html)
+Enable the camera test pattern. Pulse VIO probe_out0 from 0 to 1 and back to 0 once per shift. Inspect valid [63], slip [62], column low bits [61:52], raw data [51:24] and pixels [23:0]. If none of the seven alignments works, check bit order and sampling phase.
 
 ## License
 
