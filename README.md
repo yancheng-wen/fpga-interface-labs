@@ -1,6 +1,6 @@
 # FPGA 接口开发与调试笔记
 
-我把工程中用过的 22 个 FPGA 接口整理成独立的 Vivado 工程。点击目录可查看源码、引脚约束、仿真和各自的 README。中英文笔记记录了硬件连接、配置依据和调试过程。
+我把工程中用过的 28 个 FPGA 接口整理成独立的 Vivado 工程。点击目录可查看源码、引脚约束、仿真和各自的 README。中英文笔记记录了硬件连接、配置依据和调试过程。
 
 Each directory contains a standalone Vivado project. Open its README for board requirements and build steps. The notes include schematics, signal traces and debugging details.
 
@@ -28,6 +28,12 @@ Each directory contains a standalone Vivado project. Open its README for board r
 | [20-axi4-full](./20-axi4-full/) | AXI4 Full 突发读写 | [中文](https://yancheng-wen.github.io/projects/axi4-full-lab.html) · [English](https://yancheng-wen.github.io/en/projects/axi4-full-lab.html) |
 | [21-axi4-stream](./21-axi4-stream/) | AXI4-Stream 数据传输 | [中文](https://yancheng-wen.github.io/projects/axi4-stream-lab.html) · [English](https://yancheng-wen.github.io/en/projects/axi4-stream-lab.html) |
 | [22-async-fifo](./22-async-fifo/) | 异步 FIFO 与跨时钟域传输 | [中文](https://yancheng-wen.github.io/projects/async-fifo-lab.html) · [English](https://yancheng-wen.github.io/en/projects/async-fifo-lab.html) |
+| [23-arp-icmp](./23-arp-icmp/) | FPGA 以太网 ARP 与 ICMP | [中文](https://yancheng-wen.github.io/projects/arp-icmp-lab.html) · [English](https://yancheng-wen.github.io/en/projects/arp-icmp-lab.html) |
+| [24-gbe-udp](./24-gbe-udp/) | FPGA 千兆 UDP 协议栈 | [中文](https://yancheng-wen.github.io/projects/gbe-udp-lab.html) · [English](https://yancheng-wen.github.io/en/projects/gbe-udp-lab.html) |
+| [25-adc-decimation](./25-adc-decimation/) | ADC 数据抽取与滑动平均 | [中文](https://yancheng-wen.github.io/projects/adc-decimation-lab.html) · [English](https://yancheng-wen.github.io/en/projects/adc-decimation-lab.html) |
+| [26-adc-baseline](./26-adc-baseline/) | ADC 基线测量与零偏校正 | [中文](https://yancheng-wen.github.io/projects/adc-baseline-lab.html) · [English](https://yancheng-wen.github.io/en/projects/adc-baseline-lab.html) |
+| [27-dds-sine](./27-dds-sine/) | DDS IP 核正弦波生成 | [中文](https://yancheng-wen.github.io/projects/dds-sine-lab.html) · [English](https://yancheng-wen.github.io/en/projects/dds-sine-lab.html) |
+| [28-fft-window](./28-fft-window/) | FFT 频谱分析与加窗处理 | [中文](https://yancheng-wen.github.io/projects/fft-window-lab.html) · [English](https://yancheng-wen.github.io/en/projects/fft-window-lab.html) |
 
 ## 使用方法 / Getting started
 
