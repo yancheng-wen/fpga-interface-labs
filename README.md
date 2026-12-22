@@ -55,6 +55,31 @@ Connect a dedicated NIC directly. Use 192.168.10.1/24 and MAC 02:00:00:00:00:01 
 
 probe0[63] shows synchronized block lock, [62] flags RX FIFO overflow, [60] pulses on a match, [59:44] counts matches and [43:32] holds the low 12 sequence bits. Check [19:12] for 0x03 when [22:20] is 111.
 
+## 光口锁定后怎样核对一帧数据
+
+1. 我先检查板上的 200 MHz 差分输入与 LMK 输出。配置完成后逻辑留出约 20 ms，再释放 PHY 复位。若 [63] 持续为低，先核对 156.25 MHz 参考、光模块、光纤收发方向和对端速率。
+
+2. 对照主机抓包时，用 udp.dstport == 5001 过滤。MAC 前一帧是 14 + 20 + 8 + 32 = 74 字节。数九个完整拍和最后两个字节。抓包工具常不显示 FCS，不要把缺少的 4 字节误判成丢包。
+
+3. 先记录回包计数，再启动 host.py。主机通过且计数增加 100 才能同时核对两个方向。若 [62] 置位，接收 FIFO 曾无法接收数据，先复位并降低源端负载再定位。约 1 ms 的发包间隔用于查字段，不能据此推算万兆吞吐量。
+
+## Checking a frame after optical lock
+
+1. I check the 200 MHz differential input and LMK outputs first. The design allows about 20 ms after configuration before releasing PHY reset. If bit 63 remains low, check the 156.25 MHz reference, optics, fiber direction and peer rate.
+
+2. Filter on udp.dstport == 5001. Before the MAC, 14 + 20 + 8 + 32 gives 74 bytes, or nine full beats and two final bytes. Capture tools often omit the FCS. Do not count that as a truncated payload.
+
+3. Record the reply count before running host.py. Check for a host pass and a delta of 100. Bit 62 latches an RX FIFO overrun. Reset and reduce offered load before repeating. The roughly 1 ms gap is for field inspection, not throughput measurement.
+
+## 工程文件 / Source map
+
+- RTL — ad9625_spi_master.v · echo_check.v · lmk_clock_control.v · top.v · udp_source.v
+- IP — axis_data_fifo_0.xci · monitor.xci · net10.xci
+
+ip/ 下按模块保存 Vivado 2019.2 的顶层 XCI 供检查或单独导入。默认构建由 Tcl 重建同名 IP，请勿重复添加。子核由 Vivado 生成。外设引脚在 constraints/top.xdc，片内原语在 rtl/top.v 中实例化。
+
+The ip/ directory contains top-level XCI configurations for inspection or separate import. The build recreates the IP from Tcl, including generated subcores. Do not add duplicate instances.
+
 ## License
 
 本仓库原创代码按 [MIT](LICENSE) 许可发布。Vivado、厂商 IP 和生成文件适用各自的许可条款。
