@@ -1,0 +1,181 @@
+`timescale 1ns / 1ps
+module profile_writer #(
+    parameter HALF = 10,
+    WAIT = 1000000
+) (
+    input             clk,
+    input             rst,
+    output            cs,
+    output            sclk,
+    output            sdio,
+    output reg        complete,
+    output reg [ 7:0] index,
+    output reg [23:0] word
+);
+
+    always @*
+        case (index)
+            0: word = 24'h000090;
+            1: word = 24'h000080;
+            2: word = 24'h000200;
+            3: word = 24'h000306;
+            4: word = 24'h0004D0;
+            5: word = 24'h00055B;
+            6: word = 24'h000600;
+            7: word = 24'h000C51;
+            8: word = 24'h000D04;
+            9: word = 24'h010078;
+            10: word = 24'h010155;
+            11: word = 24'h010255;
+            12: word = 24'h010300;
+            13: word = 24'h010422;
+            14: word = 24'h010500;
+            15: word = 24'h0106F9;
+            16: word = 24'h010701;
+            17: word = 24'h010866;
+            18: word = 24'h010955;
+            19: word = 24'h010A55;
+            20: word = 24'h010B00;
+            21: word = 24'h010C22;
+            22: word = 24'h010D00;
+            23: word = 24'h010EF8;
+            24: word = 24'h010F11;
+            25: word = 24'h01106F;
+            26: word = 24'h011155;
+            27: word = 24'h011255;
+            28: word = 24'h011300;
+            29: word = 24'h011422;
+            30: word = 24'h011500;
+            31: word = 24'h0116F1;
+            32: word = 24'h011711;
+            33: word = 24'h01186F;
+            34: word = 24'h011955;
+            35: word = 24'h011A55;
+            36: word = 24'h011B00;
+            37: word = 24'h011C22;
+            38: word = 24'h011D00;
+            39: word = 24'h011EF1;
+            40: word = 24'h011F01;
+            41: word = 24'h012078;
+            42: word = 24'h012155;
+            43: word = 24'h012255;
+            44: word = 24'h012300;
+            45: word = 24'h012422;
+            46: word = 24'h012500;
+            47: word = 24'h0126F8;
+            48: word = 24'h012711;
+            49: word = 24'h01287E;
+            50: word = 24'h012955;
+            51: word = 24'h012A55;
+            52: word = 24'h012B00;
+            53: word = 24'h012C02;
+            54: word = 24'h012D00;
+            55: word = 24'h012EF9;
+            56: word = 24'h012F01;
+            57: word = 24'h013078;
+            58: word = 24'h013155;
+            59: word = 24'h013255;
+            60: word = 24'h013300;
+            61: word = 24'h013402;
+            62: word = 24'h013500;
+            63: word = 24'h0136F9;
+            64: word = 24'h013701;
+            65: word = 24'h013825;
+            66: word = 24'h013900;
+            67: word = 24'h013A00;
+            68: word = 24'h013BC0;
+            69: word = 24'h013C00;
+            70: word = 24'h013D08;
+            71: word = 24'h013E03;
+            72: word = 24'h013F00;
+            73: word = 24'h014085;
+            74: word = 24'h014100;
+            75: word = 24'h014200;
+            76: word = 24'h014301;
+            77: word = 24'h0144FF;
+            78: word = 24'h01457F;
+            79: word = 24'h014600;
+            80: word = 24'h01470B;
+            81: word = 24'h01480B;
+            82: word = 24'h01494B;
+            83: word = 24'h014A02;
+            84: word = 24'h014B36;
+            85: word = 24'h014C00;
+            86: word = 24'h014D00;
+            87: word = 24'h014EC0;
+            88: word = 24'h014F7F;
+            89: word = 24'h015043;
+            90: word = 24'h015102;
+            91: word = 24'h015200;
+            92: word = 24'h015300;
+            93: word = 24'h015401;
+            94: word = 24'h015500;
+            95: word = 24'h015601;
+            96: word = 24'h015700;
+            97: word = 24'h01580A;
+            98: word = 24'h015900;
+            99: word = 24'h015A00;
+            100: word = 24'h015BD4;
+            101: word = 24'h015C20;
+            102: word = 24'h015D00;
+            103: word = 24'h015E00;
+            104: word = 24'h015F0B;
+            105: word = 24'h016000;
+            106: word = 24'h016101;
+            107: word = 24'h0162A4;
+            108: word = 24'h016300;
+            109: word = 24'h016400;
+            110: word = 24'h016508;
+            111: word = 24'h0171AA;
+            112: word = 24'h017202;
+            113: word = 24'h017C15;
+            114: word = 24'h017D33;
+            115: word = 24'h016600;
+            116: word = 24'h016700;
+            117: word = 24'h01680F;
+            118: word = 24'h016959;
+            119: word = 24'h016A20;
+            120: word = 24'h016B00;
+            121: word = 24'h016C00;
+            122: word = 24'h016D00;
+            123: word = 24'h016E13;
+            124: word = 24'h017300;
+            125: word = 24'h018200;
+            126: word = 24'h018300;
+            127: word = 24'h018400;
+            128: word = 24'h018500;
+            129: word = 24'h018800;
+            130: word = 24'h018900;
+            default: word = 0;
+        endcase
+    reg [23:0] timer;
+    reg busy;
+    wire done;
+    wire start = !rst && !complete && !busy && timer == 0;
+    serial_write #(
+        .HALF(HALF)
+    ) tx (
+        clk,
+        rst,
+        start,
+        word,
+        cs,
+        sclk,
+        sdio,
+        done
+    );
+
+    always @(posedge clk)
+        if (rst) begin
+            timer    <= WAIT;
+            complete <= 0;
+            index    <= 0;
+            busy     <= 0;
+        end else if (start) busy <= 1;
+        else if (done) begin
+            busy  <= 0;
+            timer <= HALF;
+            if (index == 130) complete <= 1;
+            else index <= index + 1'b1;
+        end else if (timer != 0) timer <= timer - 1'b1;
+endmodule
