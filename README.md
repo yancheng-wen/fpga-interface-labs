@@ -1,6 +1,6 @@
 # FPGA 接口开发与调试笔记
 
-我把工程中用过的 18 个 FPGA 接口整理成独立的 Vivado 工程。点击目录可查看源码、引脚约束、仿真和各自的 README。中英文笔记记录了硬件连接、配置依据和调试过程。
+我把工程中用过的 22 个 FPGA 接口整理成独立的 Vivado 工程。点击目录可查看源码、引脚约束、仿真和各自的 README。中英文笔记记录了硬件连接、配置依据和调试过程。
 
 Each directory contains a standalone Vivado project. Open its README for board requirements and build steps. The notes include schematics, signal traces and debugging details.
 
@@ -24,6 +24,10 @@ Each directory contains a standalone Vivado project. Open its README for board r
 | [16-ad7172](./16-ad7172/) | AD7172 高精度 ADC 数据采集 | [中文](https://yancheng-wen.github.io/projects/ad7172-lab.html) · [English](https://yancheng-wen.github.io/en/projects/ad7172-lab.html) |
 | [17-ad9625](./17-ad9625/) | AD9625 JESD204B 链路同步与数据解包 | [中文](https://yancheng-wen.github.io/projects/ad9625-lab.html) · [English](https://yancheng-wen.github.io/en/projects/ad9625-lab.html) |
 | [18-lmh6401](./18-lmh6401/) | LMH6401 可编程增益放大器控制 | [中文](https://yancheng-wen.github.io/projects/lmh6401-lab.html) · [English](https://yancheng-wen.github.io/en/projects/lmh6401-lab.html) |
+| [19-axi4-lite](./19-axi4-lite/) | AXI4-Lite 寄存器读写 | [中文](https://yancheng-wen.github.io/projects/axi4-lite-lab.html) · [English](https://yancheng-wen.github.io/en/projects/axi4-lite-lab.html) |
+| [20-axi4-full](./20-axi4-full/) | AXI4 Full 突发读写 | [中文](https://yancheng-wen.github.io/projects/axi4-full-lab.html) · [English](https://yancheng-wen.github.io/en/projects/axi4-full-lab.html) |
+| [21-axi4-stream](./21-axi4-stream/) | AXI4-Stream 数据传输 | [中文](https://yancheng-wen.github.io/projects/axi4-stream-lab.html) · [English](https://yancheng-wen.github.io/en/projects/axi4-stream-lab.html) |
+| [22-async-fifo](./22-async-fifo/) | 异步 FIFO 与跨时钟域传输 | [中文](https://yancheng-wen.github.io/projects/async-fifo-lab.html) · [English](https://yancheng-wen.github.io/en/projects/async-fifo-lab.html) |
 
 ## 使用方法 / Getting started
 
