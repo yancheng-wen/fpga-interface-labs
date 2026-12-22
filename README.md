@@ -47,6 +47,31 @@ I decoded 4,096 words of ch_a_data[27:0] from the original V7 capture hw_ila_dat
 
 Enable the camera test pattern. Pulse VIO probe_out0 from 0 to 1 and back to 0 once per shift. Inspect valid [63], slip [62], column low bits [61:52], raw data [51:24] and pixels [23:0]. If none of the seven alignments works, check bit order and sampling phase.
 
+## 从字时钟到有效行
+
+1. 我先让相机持续输出固定测试图。40 MHz 字时钟由 MMCM 产生 280 MHz 串行采样时钟。四对数据线每对送出七位，得到 28 位。先确认字时钟稳定，再看原始字与拼接后的三组八位值。
+
+2. 在原始字中，位 19、18、20 分别对应 FVAL、LVAL 和 DVAL。先数相邻两次 LVAL 上升沿之间的周期，再数三者同时为高的周期。行周期稳定但有效组数变化时，重点查 DVAL 间断和字边界。
+
+3. 列计数在 LVAL 拉低时清零，DVAL 间断只暂停递增。ILA 只显示列号低十位，经过 1,024 组会回绕。判断换行要对照 LVAL，不能只看列号归零。
+
+## From word clock to active lines
+
+1. Start with a continuous test pattern. The MMCM derives 280 MHz sampling from the 40 MHz word clock. Four lanes contribute seven bits each. Check the clock, then compare the 28-bit word with the three reconstructed bytes.
+
+2. Raw bits 19, 18 and 20 carry FVAL, LVAL and DVAL. Count cycles between rising LVAL edges, then count cycles with all three flags high. For stable line periods but changing valid counts inspect DVAL gaps and alignment.
+
+3. LVAL low resets the column count. DVAL gaps only pause it. The ILA shows ten low column bits, so it wraps after 1,024 groups. Confirm line boundaries with LVAL.
+
+## 工程文件 / Source map
+
+- RTL — pixels.v · top.v
+- IP — control.xci · monitor.xci
+
+ip/ 下按模块保存 Vivado 2019.2 的顶层 XCI 供检查或单独导入。默认构建由 Tcl 重建同名 IP，请勿重复添加。子核由 Vivado 生成。外设引脚在 constraints/top.xdc，片内原语在 rtl/top.v 中实例化。
+
+The ip/ directory contains top-level XCI configurations for inspection or separate import. The build recreates the IP from Tcl, including generated subcores. Do not add duplicate instances.
+
 ## License
 
 本仓库原创代码按 [MIT](LICENSE) 许可发布。Vivado、厂商 IP 和生成文件适用各自的许可条款。
