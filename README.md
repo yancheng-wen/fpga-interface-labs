@@ -1,6 +1,6 @@
 # FPGA 接口开发与调试笔记
 
-我把工程中用过的 13 个 FPGA 接口整理成独立的 Vivado 工程。点击目录可查看源码、引脚约束、仿真和各自的 README。中英文笔记记录了硬件连接、配置依据和调试过程。
+我把工程中用过的 18 个 FPGA 接口整理成独立的 Vivado 工程。点击目录可查看源码、引脚约束、仿真和各自的 README。中英文笔记记录了硬件连接、配置依据和调试过程。
 
 Each directory contains a standalone Vivado project. Open its README for board requirements and build steps. The notes include schematics, signal traces and debugging details.
 
@@ -19,6 +19,11 @@ Each directory contains a standalone Vivado project. Open its README for board r
 | [11-ad5676r](./11-ad5676r/) | AD5676R 多通道输出 | [中文](https://yancheng-wen.github.io/projects/ad5676r-lab.html) · [English](https://yancheng-wen.github.io/en/projects/ad5676r-lab.html) |
 | [12-ad9767](./12-ad9767/) | AD9767 波形输出 | [中文](https://yancheng-wen.github.io/projects/ad9767-lab.html) · [English](https://yancheng-wen.github.io/en/projects/ad9767-lab.html) |
 | [13-rs485](./13-rs485/) | RS485 半双工通信 | [中文](https://yancheng-wen.github.io/projects/rs485-lab.html) · [English](https://yancheng-wen.github.io/en/projects/rs485-lab.html) |
+| [14-ft601](./14-ft601/) | FT601 USB 3.0 高速数据传输 | [中文](https://yancheng-wen.github.io/projects/ft601-lab.html) · [English](https://yancheng-wen.github.io/en/projects/ft601-lab.html) |
+| [15-ad9653](./15-ad9653/) | AD9653 四通道串行 LVDS 采集与对齐 | [中文](https://yancheng-wen.github.io/projects/ad9653-lab.html) · [English](https://yancheng-wen.github.io/en/projects/ad9653-lab.html) |
+| [16-ad7172](./16-ad7172/) | AD7172 高精度 ADC 数据采集 | [中文](https://yancheng-wen.github.io/projects/ad7172-lab.html) · [English](https://yancheng-wen.github.io/en/projects/ad7172-lab.html) |
+| [17-ad9625](./17-ad9625/) | AD9625 JESD204B 链路同步与数据解包 | [中文](https://yancheng-wen.github.io/projects/ad9625-lab.html) · [English](https://yancheng-wen.github.io/en/projects/ad9625-lab.html) |
+| [18-lmh6401](./18-lmh6401/) | LMH6401 可编程增益放大器控制 | [中文](https://yancheng-wen.github.io/projects/lmh6401-lab.html) · [English](https://yancheng-wen.github.io/en/projects/lmh6401-lab.html) |
 
 ## 使用方法 / Getting started
 
