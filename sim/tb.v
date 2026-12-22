@@ -43,6 +43,23 @@ module tb;
         128'h0a0b0c0d0e0f10111213141516171819,
         48'h1a1b43d62a0d
     };
+    localparam [575:0] QUERY = {
+        112'h55555555555555d5ffffffffffff,
+        112'h0200000000010806000108000604,
+        112'h0001020000000001c0a80a010000,
+        112'h00000000c0a80a02000000000000,
+        112'h00000000000000000000000082f5,
+        16'h2a57
+    };
+    localparam [575:0] ANSWER = {
+        112'h55555555555555d5020000000001,
+        112'h0200000000020806000108000604,
+        112'h0002020000000002c0a80a020200,
+        112'h00000001c0a80a01000000000000,
+        112'h0000000000000000000000006b67,
+        16'h7e21
+    };
+    reg [31:0] before_arp;
     udp_probe #(
         .GAP(16)
     ) test (
@@ -93,7 +110,23 @@ module tb;
             @(negedge clk);
         end
         if (good !== 1 || bad !== 1 || returned !== 0) $fatal;
-        $display("PASS: frame, echo, bad FCS and 1024 combinations");
+        // Inject a broadcast request and compare every octet including padding and FCS.
+        rx_valid = 1;
+        for (j = 0; j < 72; j = j + 1) begin
+            rx_byte = QUERY[575-8*j-:8];
+            @(negedge clk);
+        end
+        rx_valid = 0;
+        @(negedge clk);
+        while (en) @(negedge clk);
+        before_arp = seq;
+        while (!en) @(negedge clk);
+        for (j = 0; j < 72; j = j + 1) begin
+            if (!en || tx !== ANSWER[575-8*j-:8]) $fatal;
+            @(negedge clk);
+        end
+        if (en || seq !== before_arp || good !== 1 || bad !== 1) $fatal;
+        $display("PASS: ARP, frame, echo, bad FCS and 1024 combinations");
         $fclose(f);
         $finish;
     end

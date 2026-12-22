@@ -79,14 +79,35 @@ module udp_probe #(
             endcase
         end
     endfunction
-    // Serialize one frame, then leave an interframe gap.
     reg [6:0] position;
+    reg arp_pending, arp_active, rx_fault;
+    wire arp_match;
+    wire [7:0] arp_data;
+    reg in_frame, invalid;
+    reg [6:0] offset;
+    reg [31:0] rx_crc, rx_seq;
+    wire arp_ok = !dv && in_frame && !rx_fault && !err && arp_match &&
+                  offset == 64 && rx_crc == 32'hdebb20e3;
+    arp_peer peer (
+        .clk(clk),
+        .start(dv && !in_frame && rx == 8'hd5),
+        .take(dv && in_frame),
+        .offset(offset),
+        .data(rx),
+        .tx_index(position - 7'd8),
+        .match(arp_match),
+        .reply(arp_data)
+    );
+
+    // Serialize one frame, then leave an interframe gap.
+
     reg [31:0] pause_count, tx_crc;
     reg [7:0] octet;
 
     always @* begin
         if (position < 7) octet = 8'h55;
         else if (position == 7) octet = 8'hd5;
+        else if (arp_active) octet = position < 68 ? arp_data : ~tx_crc[7:0];
         else if (position < 50) octet = header(position - 8);
         else if (position < 54) octet = seq[31-(position[1:0]^2'b10)*8-:8];
         else if (position < 82) octet = position - 54;
@@ -95,7 +116,10 @@ module udp_probe #(
 
     always @(posedge clk) begin
         en <= 0;
+        if (arp_ok) arp_pending <= 1;
         if (rst) begin
+            arp_pending <= 0;
+            arp_active  <= 0;
             pause_count <= GAP;
             position    <= 0;
             seq         <= 0;
@@ -103,22 +127,23 @@ module udp_probe #(
             tx          <= 0;
         end else if (pause_count != 0) pause_count <= pause_count - 1;
         else begin
+            if (position == 0) begin
+                arp_active <= arp_pending;
+                if (!arp_ok) arp_pending <= 0;
+            end
             en <= 1;
             tx <= octet;
             if (position < 8) tx_crc <= 32'hffffffff;
-            else if (position < 82) tx_crc <= crc_byte(tx_crc, octet);
+            else if (position < (arp_active ? 68 : 82)) tx_crc <= crc_byte(tx_crc, octet);
             else tx_crc <= tx_crc >> 8;
-            if (position == 85) begin
-                seq         <= seq + 1;
+            if (position == (arp_active ? 71 : 85)) begin
+                if (!arp_active) seq <= seq + 1;
                 position    <= 0;
                 pause_count <= GAP;
             end else position <= position + 1;
         end
     end
     // Search for SFD, then check DA, SA, IPv4, UDP, test bytes and CRC residue.
-    reg in_frame, invalid;
-    reg [6:0] offset;
-    reg [31:0] rx_crc, rx_seq;
 
     function [7:0] expected;
         input [6:0] n;
@@ -180,7 +205,9 @@ module udp_probe #(
             returned   <= 0;
         end else if (!dv) begin
             if (in_frame) begin
-                if (!invalid && !err && offset == 78 && rx_crc == 32'hdebb20e3) begin
+                if (arp_ok) begin
+                    // Queue an ARP reply without advancing UDP counters.
+                end else if (!invalid && !err && offset == 78 && rx_crc == 32'hdebb20e3) begin
                     good_count <= good_count + 1;
                     returned   <= rx_seq;
                 end else bad_count <= bad_count + 1;
@@ -190,11 +217,13 @@ module udp_probe #(
             if (rx == 8'hd5) begin
                 in_frame <= 1;
                 offset   <= 0;
+                rx_fault <= err;
                 invalid  <= err;
                 rx_crc   <= 32'hffffffff;
                 rx_seq   <= 0;
             end
         end else begin
+            if (err) rx_fault <= 1;
             if (offset < 79) offset <= offset + 1;
             rx_crc <= crc_byte(rx_crc, rx);
             if (!skip && rx != expected(offset)) invalid <= 1;
