@@ -1,3 +1,4 @@
+`timescale 1ns / 1ps
 module window_ram (
     input              clk,
     input              rstn,
