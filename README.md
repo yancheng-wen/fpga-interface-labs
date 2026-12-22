@@ -43,6 +43,31 @@ The state machine stops after index 130, so only 131 of 140 entries run. I count
 
 I trigger on the falling edge of probe0[34] and compare index [31:24] with command [23:0]. Bit [37] marks the last transfer. Check the lock indicator and downstream frequencies separately.
 
+## 怎样从片选波形核对寄存器表
+
+1. 我把 profile_writer.v 和 serial_write.v 分开看。前者选择寄存器和下一条命令，后者只负责串行移位。100 MHz 输入下，半周期计数为 10，SCLK 为 5 MHz。一次 24 位传输占 4.8 μs，片选窗口还包括边沿前后的留量。
+
+2. 触发片选下降沿，先对照前两条 0x000090、0x000080。按 SCLK 上升沿从最高位开始拼回 24 位。若每个字都偏移一位，先核对第一位何时有效，再检查采样边沿。
+
+3. ILA 的 SDIO 位是内部发送值。外部引脚在片选无效时释放。若第 131 次写入结束后下游仍没有时钟，分别检查参考输入、锁定指示、输出使能和分频配置，再实测目标输出。
+
+## Checking the register table on the wire
+
+1. profile_writer.v selects each command. serial_write.v shifts it out. With 100 MHz input and ten cycles per half-period, SCLK is 5 MHz. The 24 clock periods take 4.8 μs, plus chip-select margin.
+
+2. Trigger on falling chip select. Compare 0x000090 and 0x000080 first. Reassemble 24 bits MSB first on rising SCLK. For a consistent one-bit shift, check first-bit setup and sampling edge.
+
+3. The ILA sees the internal drive value. The external pin is released when chip select is inactive. If the clock is missing after write 131, inspect reference, lock indication, output enable and divider before measuring the output.
+
+## 工程文件 / Source map
+
+- RTL — profile_writer.v · serial_write.v · top.v
+- IP — monitor.xci
+
+ip/ 下按模块保存 Vivado 2019.2 的顶层 XCI 供检查或单独导入。默认构建由 Tcl 重建同名 IP，请勿重复添加。子核由 Vivado 生成。外设引脚在 constraints/top.xdc，片内原语在 rtl/top.v 中实例化。
+
+The ip/ directory contains top-level XCI configurations for inspection or separate import. The build recreates the IP from Tcl, including generated subcores. Do not add duplicate instances.
+
 ## License
 
 本仓库原创代码按 [MIT](LICENSE) 许可发布。Vivado、厂商 IP 和生成文件适用各自的许可条款。
