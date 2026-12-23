@@ -73,3 +73,8 @@ ILA probe0 · [63] error · [62:56] AWVALID WVALID BVALID BREADY ARVALID RVALID 
 ## IP and license
 
 The MIT license covers original RTL, tests, scripts and documentation. AMD/Xilinx IP is subject to its own terms. The XCI files document the IP configurations recreated by scripts/create.tcl. No generated vendor HDL is bundled.
+
+
+### [AXI-Lite · 从地址窗口到寄存器 / AXI-Lite · From window to registers](./k7-bram/)
+
+主机请求经过 XDMA 的 M_AXI_LITE 和 AXI BRAM Controller，转换成 bram_en、bram_we、地址与数据。控制窗口基址为 0xC0000000，大小 8 KiB。若驱动提供相对窗口的访问接口，传寄存器偏移即可。

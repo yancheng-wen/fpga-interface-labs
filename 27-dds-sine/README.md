@@ -73,3 +73,8 @@ ILA probe0 · [33] cfg · [32] valid · [31:16] phase · [15:0] sine
 ## IP and license
 
 MIT covers the original RTL, tests, scripts and documentation. AMD/Xilinx IP is governed by its own license. Use Vivado 2019.2 with the IP simulation libraries installed.
+
+
+### [从 DDS 到 AD9767 · 数字输出联调 / DDS to AD9767 · Digital output](./dac-study/)
+
+原工程由 100 MHz 产生 125 MHz，但 DDS 和写时钟原先分属两个时钟域。修订版让两者共用 125 MHz，在时钟锁定后提供配置字。14 位相位、步进 666，对应 125 MHz × 666 / 16384，约 5.081 MHz。输出总线取低 14 位。

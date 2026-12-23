@@ -1,0 +1,8 @@
+set_property PACKAGE_PIN F6 [get_ports {pcie_ref_clk_p[0]}]
+set_property PACKAGE_PIN A8 [get_ports {pcie_mgt_0_rxn[0]}]
+set_property PACKAGE_PIN B22 [get_ports sys_rst_n_0]
+set_property IOSTANDARD LVCMOS33 [get_ports sys_rst_n_0]
+set_property PACKAGE_PIN U22 [get_ports init_calib_complete_0]
+set_property IOSTANDARD LVCMOS33 [get_ports init_calib_complete_0]
+set_property PACKAGE_PIN V22 [get_ports user_lnk_up_0]
+set_property IOSTANDARD LVCMOS33 [get_ports user_lnk_up_0]

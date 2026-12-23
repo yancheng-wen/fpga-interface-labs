@@ -1,0 +1,39 @@
+{
+   "ActiveEmotionalView":"Default View",
+   "Default View_ScaleFactor":"1.5",
+   "Default View_TopLeft":"-120,20",
+   "ExpandedHierarchyInLayout":"",
+   "guistr":"# # String gsaved with Nlview 7.0.21  2019-05-29 bk=1.5064 VDI=41 GEI=36 GUI=JA:9.0 non-TLS
+#  -string -flagsOSRD
+preplace port DDR3_0 -pg 1 -lvl 4 -x 1110 -y 170 -defaultsOSRD
+preplace port S0_AXI -pg 1 -lvl 0 -x -10 -y 100 -defaultsOSRD
+preplace port sys_clk -pg 1 -lvl 0 -x -10 -y 430 -defaultsOSRD
+preplace port init_calib_complete_0 -pg 1 -lvl 4 -x 1110 -y 250 -defaultsOSRD
+preplace port aclk -pg 1 -lvl 4 -x 1110 -y 210 -defaultsOSRD
+preplace port ui_clk_sync_rst_0 -pg 1 -lvl 4 -x 1110 -y 190 -defaultsOSRD
+preplace port sys_rst_0 -pg 1 -lvl 0 -x -10 -y 190 -defaultsOSRD
+preplace inst axi_interconnect_0 -pg 1 -lvl 2 -x 550 -y 170 -defaultsOSRD
+preplace inst clk_wiz_0 -pg 1 -lvl 2 -x 550 -y 430 -defaultsOSRD
+preplace inst mig_7series_0 -pg 1 -lvl 3 -x 890 -y 210 -defaultsOSRD
+preplace inst rst_mig_7series_0_200M -pg 1 -lvl 1 -x 210 -y 240 -defaultsOSRD
+preplace netloc mig_7series_0_mmcm_locked 1 0 4 20 30 NJ 30 NJ 30 1030
+preplace netloc rst_mig_7series_0_200M_peripheral_aresetn 1 1 2 390 290 700J
+preplace netloc clk_in1_0_1 1 0 2 NJ 430 NJ
+preplace netloc clk_wiz_0_clk_out1 1 2 1 690 210n
+preplace netloc mig_7series_0_init_calib_complete 1 3 1 NJ 250
+preplace netloc mig_7series_0_ui_clk1 1 0 4 40 140 380 310 NJ 310 1040
+preplace netloc mig_7series_0_ui_clk_sync_rst 1 0 4 30 40 N 40 N 40 1040
+preplace netloc sys_rst_0_1 1 0 3 10J 50 NJ 50 690J
+preplace netloc S0_AXI_1 1 0 2 NJ 100 380
+preplace netloc mig_7series_0_DDR3 1 3 1 NJ 170
+preplace netloc axi_interconnect_0_M00_AXI 1 2 1 N 170
+levelinfo -pg 1 -10 210 550 890 1110
+pagesize -pg 1 -db -bbox -sgen -130 0 1310 680
+"
+}
+{
+   "da_axi4_cnt":"9",
+   "da_board_cnt":"6",
+   "da_bram_cntlr_cnt":"1",
+   "da_clkrst_cnt":"8"
+}

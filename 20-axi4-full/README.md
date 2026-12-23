@@ -73,3 +73,13 @@ ILA probe0 · [31] cal · [30:28] state · [27:24] beat · [23:16] passes · [15
 ## IP and license
 
 The MIT license covers original RTL, tests, scripts and documentation. AMD/Xilinx IP is subject to its own terms. The MIG pin map and memory settings are supplied in ip/mig_b.prj. No generated vendor HDL is bundled.
+
+
+### [Kintex-7 · 两个主机共享 DDR3 / Kintex-7 · Two masters sharing DDR3](./k7-shared/)
+
+沿图中的 S0_AXI 和 XDMA 两条入口追踪到 MIG。板内 axi_ddr 产生突发，VIO 控制 read_ddr。先让两端使用互不重叠的地址，再停下写端核对同址数据。ILA 里把 ARVALID、ARREADY、RVALID、RREADY 和 RLAST 放在同一个窗口，区分地址已接收和末拍已返回。
+
+
+### [Artix-7 · 隔离板内 AXI 主机 / Artix-7 · Isolate the local master](./a7-master/)
+
+这一版把 PCIe 通路移出测试范围。先用 VIO 发起请求，在没有另一主机竞争时观察 S0_AXI 与 MIG 的握手，再回到 K7 比较互连和跨时钟引入的等待。A7 与 K7 使用各自的 XDC、时钟和 MIG 参数，不能互换。

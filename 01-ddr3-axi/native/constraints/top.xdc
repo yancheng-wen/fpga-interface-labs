@@ -1,0 +1,6 @@
+set_property PACKAGE_PIN T26 [get_ports sys_clk]
+set_property PACKAGE_PIN W22 [get_ports error]
+set_property PACKAGE_PIN W19 [get_ports fan_pwm]
+set_property IOSTANDARD LVCMOS33 [get_ports error]
+set_property IOSTANDARD LVCMOS33 [get_ports fan_pwm]
+set_property IOSTANDARD LVCMOS33 [get_ports sys_clk]

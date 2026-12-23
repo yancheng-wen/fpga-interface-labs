@@ -73,3 +73,8 @@ ILA probe0 · [31:23] VIO · [22] busy · [21:18] CS_N · [17] SCLK · [16] SDI 
 ## IP and license
 
 The MIT license covers original RTL, tests, scripts and documentation. AMD/Xilinx IP is subject to its own terms. The XCI files document the IP configurations recreated by scripts/create.tcl. No generated vendor HDL is bundled.
+
+
+### [单通道 SPI · 从片选定位一帧 / Single-channel SPI · Locate a frame](./spi-study/)
+
+我在 Artix-7 上先单独观察一路。50 MHz 时钟每五拍翻转一次 SCLK，完整周期为十拍，即 5 MHz。增益上限 26 dB，目标降到 20 dB 时衰减码为 6。对照地址 0x02 和数据 0x06，比单看模拟幅度更容易排查位序。

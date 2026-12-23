@@ -73,3 +73,8 @@ The ip/ directory contains top-level XCI configurations for inspection or separa
 本仓库原创代码按 [MIT](LICENSE) 许可发布。Vivado、厂商 IP 和生成文件适用各自的许可条款。
 
 Original code is licensed under [MIT](LICENSE). Vivado, vendor IP and generated products remain subject to their respective terms.
+
+
+### [MIG 原生端口 · 分开看命令与数据 / MIG Native · Commands and data](./native/)
+
+这份 K7 工程使用 32 位 DDR3、4∶1 时钟比和 256 位用户数据。top 直接例化 MIG。mem_test 产生重复字节测试码，mem_burst 负责把突发请求拆到 app 接口。它与前文 64 位 DDR3 的 AXI 版本使用不同的板级连接。

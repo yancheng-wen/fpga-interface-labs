@@ -1,6 +1,6 @@
 # FPGA 接口开发与调试笔记
 
-我把工程中用过的 28 个 FPGA 接口整理成独立的 Vivado 工程。点击目录可查看源码、引脚约束、仿真和各自的 README。中英文笔记记录了硬件连接、配置依据和调试过程。
+我把工程中用过的 FPGA 接口整理为 29 个专题，部分专题包含多个独立的 Vivado 工程。点击目录可查看源码、引脚约束、仿真和各自的 README。中英文笔记记录了硬件连接、配置依据和调试过程。
 
 Each directory contains a standalone Vivado project. Open its README for board requirements and build steps. The notes include schematics, signal traces and debugging details.
 
@@ -51,15 +51,29 @@ Notes are grouped by topic. Directory prefixes retain their original IDs to keep
 | 22 | [ad5676r](./11-ad5676r/) | AD5676R 多通道输出 | [中文](https://yancheng-wen.github.io/projects/ad5676r-lab.html) · [English](https://yancheng-wen.github.io/en/projects/ad5676r-lab.html) |
 | 23 | [ad9767](./12-ad9767/) | AD9767 波形输出 | [中文](https://yancheng-wen.github.io/projects/ad9767-lab.html) · [English](https://yancheng-wen.github.io/en/projects/ad9767-lab.html) |
 | 24 | [rs485](./13-rs485/) | RS485 半双工通信 | [中文](https://yancheng-wen.github.io/projects/rs485-lab.html) · [English](https://yancheng-wen.github.io/en/projects/rs485-lab.html) |
+| 25 | [uart](./29-uart/) | UART 字节回环与奇偶校验 | [中文](https://yancheng-wen.github.io/projects/uart-lab.html) · [English](https://yancheng-wen.github.io/en/projects/uart-lab.html) |
 
 ## 信号处理 / Signal Processing
 
 | NOTE | 目录 / Directory | 接口 | 调试笔记 / Notes |
 | --- | --- | --- | --- |
-| 25 | [adc-decimation](./25-adc-decimation/) | ADC 数据抽取与滑动平均 | [中文](https://yancheng-wen.github.io/projects/adc-decimation-lab.html) · [English](https://yancheng-wen.github.io/en/projects/adc-decimation-lab.html) |
-| 26 | [adc-baseline](./26-adc-baseline/) | ADC 基线测量与零偏校正 | [中文](https://yancheng-wen.github.io/projects/adc-baseline-lab.html) · [English](https://yancheng-wen.github.io/en/projects/adc-baseline-lab.html) |
-| 27 | [dds-sine](./27-dds-sine/) | DDS IP 核正弦波生成 | [中文](https://yancheng-wen.github.io/projects/dds-sine-lab.html) · [English](https://yancheng-wen.github.io/en/projects/dds-sine-lab.html) |
-| 28 | [fft-window](./28-fft-window/) | FFT 频谱分析与加窗处理 | [中文](https://yancheng-wen.github.io/projects/fft-window-lab.html) · [English](https://yancheng-wen.github.io/en/projects/fft-window-lab.html) |
+| 26 | [adc-decimation](./25-adc-decimation/) | ADC 数据抽取与滑动平均 | [中文](https://yancheng-wen.github.io/projects/adc-decimation-lab.html) · [English](https://yancheng-wen.github.io/en/projects/adc-decimation-lab.html) |
+| 27 | [adc-baseline](./26-adc-baseline/) | ADC 基线测量与零偏校正 | [中文](https://yancheng-wen.github.io/projects/adc-baseline-lab.html) · [English](https://yancheng-wen.github.io/en/projects/adc-baseline-lab.html) |
+| 28 | [dds-sine](./27-dds-sine/) | DDS IP 核正弦波生成 | [中文](https://yancheng-wen.github.io/projects/dds-sine-lab.html) · [English](https://yancheng-wen.github.io/en/projects/dds-sine-lab.html) |
+| 29 | [fft-window](./28-fft-window/) | FFT 频谱分析与加窗处理 | [中文](https://yancheng-wen.github.io/projects/fft-window-lab.html) · [English](https://yancheng-wen.github.io/en/projects/fft-window-lab.html) |
+
+## 板级调试工程 / Board examples
+
+- [Kintex-7 · XDMA 直连 DDR3 / Kintex-7 · XDMA to DDR3](./02-pcie-xdma/k7-ddr/)
+- [双通路 · 数据搬运与寄存器控制 / Separate DMA and register paths](./02-pcie-xdma/k7-dual/)
+- [MIG 原生端口 · 分开看命令与数据 / MIG Native · Commands and data](./01-ddr3-axi/native/)
+- [Kintex-7 · 两个主机共享 DDR3 / Kintex-7 · Two masters sharing DDR3](./20-axi4-full/k7-shared/)
+- [AXI-Lite · 从地址窗口到寄存器 / AXI-Lite · From window to registers](./19-axi4-lite/k7-bram/)
+- [Artix-7 · 移植时重新核对基址 / Artix-7 · Check the base address](./02-pcie-xdma/a7-ddr/)
+- [单通道 SPI · 从片选定位一帧 / Single-channel SPI · Locate a frame](./18-lmh6401/spi-study/)
+- [UART · 字节回环与奇偶校验 / UART · Loopback and Parity](./29-uart/)
+- [从 DDS 到 AD9767 · 数字输出联调 / DDS to AD9767 · Digital output](./27-dds-sine/dac-study/)
+- [Artix-7 · 隔离板内 AXI 主机 / Artix-7 · Isolate the local master](./20-axi4-full/a7-master/)
 
 ## 使用方法 / Getting started
 

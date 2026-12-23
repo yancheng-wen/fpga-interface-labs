@@ -73,3 +73,18 @@ The ip/ directory contains top-level XCI configurations for inspection or separa
 本仓库原创代码按 [MIT](LICENSE) 许可发布。Vivado、厂商 IP 和生成文件适用各自的许可条款。
 
 Original code is licensed under [MIT](LICENSE). Vivado, vendor IP and generated products remain subject to their respective terms.
+
+
+### [Kintex-7 · XDMA 直连 DDR3 / Kintex-7 · XDMA to DDR3](./k7-ddr/)
+
+在片上 RAM 上核对完读写方向后，我把目标换成外部 DDR3。沿图从 XDMA 的 M_AXI 跟到 SmartConnect，再到 MIG 的 S_AXI。Gen2 ×4 链路把主机请求送入 128 位 AXI 数据通路，DDR3 在设备地址空间的 0x00000000 起映射 1 GiB。
+
+
+### [双通路 · 数据搬运与寄存器控制 / Separate DMA and register paths](./k7-dual/)
+
+这套设计保留了自定义 IP axi_ddr_dbg。XDMA 和板内主机都可以访问从零开始的 1 GiB DDR3，另一条 M_AXI_LITE 经 AXI BRAM Controller 访问 0xC0000000 开始的 8 KiB 控制窗口。两条地址空间的偏移要分别计算。
+
+
+### [Artix-7 · 移植时重新核对基址 / Artix-7 · Check the base address](./a7-ddr/)
+
+这张图使用 XC7A100T。与 K7 版本相比，最容易忽略的区别是 DDR3 地址段从 0x80000000 开始。复制主机程序时，先在 Address Editor 确认目标窗口，再检查参考时钟、PCIe 复位极性与 MIG 器件配置。
